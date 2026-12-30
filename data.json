@@ -1,7 +1,7 @@
 {
   "app": "IPO - PK",
-  "lastUpdated": "30 Dec 2026, 07:15 AM IST",
-  "source": "NSE India Public Feed",
+  "lastUpdated": "30 Dec 2026, 09:13 AM IST",
+  "source": "NSE India (Current + Upcoming)",
   "count": 4,
   "ipos": [
     {
@@ -10,6 +10,7 @@
       "series": "EQ",
       "issueStartDate": "28-Dec-2026",
       "issueEndDate": "30-Dec-2026",
+      "listingDate": "TBA",
       "priceRange": "Rs.100 to Rs.106",
       "subscription": "0.7826495581933988",
       "estimatedGainPct": 0,
@@ -22,9 +23,10 @@
       "series": "EQ",
       "issueStartDate": "28-Dec-2026",
       "issueEndDate": "30-Dec-2026",
+      "listingDate": "TBA",
       "priceRange": "Rs.52 to Rs.57",
       "subscription": "4.505937878787879",
-      "estimatedGainPct": 8,
+      "estimatedGainPct": 7,
       "sentiment": "Moderate",
       "status": "Open"
     },
@@ -34,6 +36,7 @@
       "series": "EQ",
       "issueStartDate": "28-Dec-2026",
       "issueEndDate": "30-Dec-2026",
+      "listingDate": "TBA",
       "priceRange": "Rs.252 to Rs.265",
       "subscription": "2.4571262699564587",
       "estimatedGainPct": 0,
@@ -46,9 +49,10 @@
       "series": "SME",
       "issueStartDate": "28-Dec-2026",
       "issueEndDate": "30-Dec-2026",
+      "listingDate": "TBA",
       "priceRange": "Rs.77 to Rs.81",
       "subscription": "180.66",
-      "estimatedGainPct": 38,
+      "estimatedGainPct": 35,
       "sentiment": "Strong Demand",
       "status": "Open"
     }
