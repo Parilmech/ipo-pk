@@ -1,23 +1,25 @@
 {
   "app": "IPO - PK",
-  "lastUpdated": "30 Dec 2026, 03:46 PM IST",
+  "lastUpdated": "31 Dec 2026, 12:30 AM IST",
   "source": "NSE India (Current + Upcoming + Archive)",
-  "count": 4,
-  "pastCount": 40,
-  "ipos": [
+  "count": 0,
+  "pastCount": 44,
+  "ipos": [],
+  "past": [
     {
-      "name": "Oswal Cables Limited",
-      "symbol": "OSWALCABLE",
+      "name": "Transline Technologies Limited",
+      "symbol": "TRANSLINE",
       "series": "EQ",
       "issueStartDate": "28-Dec-2026",
       "issueEndDate": "30-Dec-2026",
-      "listingDate": "TBA",
-      "priceRange": "Rs.100 to Rs.106",
-      "subscription": "3.419357532500304",
+      "listingDate": "-",
+      "priceRange": "-",
+      "subscription": "8.551247259364482",
       "estimatedGainPct": 7,
-      "estimatedListingPrice": 113.4,
-      "sentiment": "Moderate",
-      "status": "Open"
+      "estimatedListingPrice": 283.6,
+      "actualListingPrice": null,
+      "actualGainPct": null,
+      "status": "Listed"
     },
     {
       "name": "Shriram Food Industry Limited",
@@ -25,27 +27,29 @@
       "series": "EQ",
       "issueStartDate": "28-Dec-2026",
       "issueEndDate": "30-Dec-2026",
-      "listingDate": "TBA",
-      "priceRange": "Rs.52 to Rs.57",
+      "listingDate": "-",
+      "priceRange": "-",
       "subscription": "8.788167424242424",
       "estimatedGainPct": 7,
       "estimatedListingPrice": 61.0,
-      "sentiment": "Moderate",
-      "status": "Open"
+      "actualListingPrice": null,
+      "actualGainPct": null,
+      "status": "Listed"
     },
     {
-      "name": "Transline Technologies Limited",
-      "symbol": "TRANSLINE",
+      "name": "Oswal Cables Limited",
+      "symbol": "OSWALCABLE",
       "series": "EQ",
       "issueStartDate": "28-Dec-2026",
       "issueEndDate": "30-Dec-2026",
-      "listingDate": "TBA",
-      "priceRange": "Rs.252 to Rs.265",
-      "subscription": "8.551247259364482",
+      "listingDate": "-",
+      "priceRange": "-",
+      "subscription": "3.419357532500304",
       "estimatedGainPct": 7,
-      "estimatedListingPrice": 283.6,
-      "sentiment": "Moderate",
-      "status": "Open"
+      "estimatedListingPrice": 113.4,
+      "actualListingPrice": null,
+      "actualGainPct": null,
+      "status": "Listed"
     },
     {
       "name": "Conceptia Technologies Limited",
@@ -53,16 +57,30 @@
       "series": "SME",
       "issueStartDate": "28-Dec-2026",
       "issueEndDate": "30-Dec-2026",
-      "listingDate": "TBA",
-      "priceRange": "Rs.77 to Rs.81",
+      "listingDate": "-",
+      "priceRange": "-",
       "subscription": "937.57",
       "estimatedGainPct": 35,
       "estimatedListingPrice": 109.4,
-      "sentiment": "Strong Demand",
-      "status": "Open"
-    }
-  ],
-  "past": [
+      "actualListingPrice": null,
+      "actualGainPct": null,
+      "status": "Listed"
+    },
+    {
+      "name": "KBUILD",
+      "symbol": "KBUILD",
+      "series": "EQ",
+      "issueStartDate": "TBA",
+      "issueEndDate": "TBA",
+      "listingDate": "30-DEC-2026",
+      "priceRange": "   136",
+      "subscription": "N/A",
+      "estimatedGainPct": null,
+      "estimatedListingPrice": null,
+      "actualListingPrice": 136.0,
+      "actualGainPct": 0.0,
+      "status": "Listed"
+    },
     {
       "name": "SDE",
       "symbol": "SDE",
@@ -90,21 +108,6 @@
       "estimatedGainPct": null,
       "estimatedListingPrice": null,
       "actualListingPrice": 142.0,
-      "actualGainPct": 0.0,
-      "status": "Listed"
-    },
-    {
-      "name": "KBUILD",
-      "symbol": "KBUILD",
-      "series": "EQ",
-      "issueStartDate": "TBA",
-      "issueEndDate": "TBA",
-      "listingDate": "30-DEC-2026",
-      "priceRange": "   136",
-      "subscription": "N/A",
-      "estimatedGainPct": null,
-      "estimatedListingPrice": null,
-      "actualListingPrice": 136.0,
       "actualGainPct": 0.0,
       "status": "Listed"
     },
@@ -154,21 +157,6 @@
       "status": "Listed"
     },
     {
-      "name": "CARLINDIA",
-      "symbol": "CARLINDIA",
-      "series": "EQ",
-      "issueStartDate": "TBA",
-      "issueEndDate": "TBA",
-      "listingDate": "24-DEC-2026",
-      "priceRange": "   425",
-      "subscription": "N/A",
-      "estimatedGainPct": null,
-      "estimatedListingPrice": null,
-      "actualListingPrice": 425.0,
-      "actualGainPct": 0.0,
-      "status": "Listed"
-    },
-    {
       "name": "HOTELPOLO",
       "symbol": "HOTELPOLO",
       "series": "EQ",
@@ -210,6 +198,21 @@
       "estimatedGainPct": null,
       "estimatedListingPrice": null,
       "actualListingPrice": 153.0,
+      "actualGainPct": 0.0,
+      "status": "Listed"
+    },
+    {
+      "name": "CARLINDIA",
+      "symbol": "CARLINDIA",
+      "series": "EQ",
+      "issueStartDate": "TBA",
+      "issueEndDate": "TBA",
+      "listingDate": "24-DEC-2026",
+      "priceRange": "   425",
+      "subscription": "N/A",
+      "estimatedGainPct": null,
+      "estimatedListingPrice": null,
+      "actualListingPrice": 425.0,
       "actualGainPct": 0.0,
       "status": "Listed"
     },
@@ -259,21 +262,6 @@
       "status": "Listed"
     },
     {
-      "name": "Alps Digital Devices Limited",
-      "symbol": "ADD",
-      "series": "EQ",
-      "issueStartDate": "TBA",
-      "issueEndDate": "TBA",
-      "listingDate": "22-DEC-2026",
-      "priceRange": "118",
-      "subscription": "N/A",
-      "estimatedGainPct": null,
-      "estimatedListingPrice": null,
-      "actualListingPrice": 118.0,
-      "actualGainPct": 0.0,
-      "status": "Listed"
-    },
-    {
       "name": "Dasra Healthcare Limited",
       "symbol": "DASRA",
       "series": "EQ",
@@ -285,6 +273,21 @@
       "estimatedGainPct": null,
       "estimatedListingPrice": null,
       "actualListingPrice": 194.0,
+      "actualGainPct": 0.0,
+      "status": "Listed"
+    },
+    {
+      "name": "Alps Digital Devices Limited",
+      "symbol": "ADD",
+      "series": "EQ",
+      "issueStartDate": "TBA",
+      "issueEndDate": "TBA",
+      "listingDate": "22-DEC-2026",
+      "priceRange": "118",
+      "subscription": "N/A",
+      "estimatedGainPct": null,
+      "estimatedListingPrice": null,
+      "actualListingPrice": 118.0,
       "actualGainPct": 0.0,
       "status": "Listed"
     },
@@ -349,21 +352,6 @@
       "status": "Listed"
     },
     {
-      "name": "VERITASFIN",
-      "symbol": "VERITASFIN",
-      "series": "EQ",
-      "issueStartDate": "TBA",
-      "issueEndDate": "TBA",
-      "listingDate": "16-DEC-2026",
-      "priceRange": "   351",
-      "subscription": "N/A",
-      "estimatedGainPct": null,
-      "estimatedListingPrice": null,
-      "actualListingPrice": 351.0,
-      "actualGainPct": 0.0,
-      "status": "Listed"
-    },
-    {
       "name": "INCRDFIN",
       "symbol": "INCRDFIN",
       "series": "EQ",
@@ -375,6 +363,21 @@
       "estimatedGainPct": null,
       "estimatedListingPrice": null,
       "actualListingPrice": 130.0,
+      "actualGainPct": 0.0,
+      "status": "Listed"
+    },
+    {
+      "name": "VERITASFIN",
+      "symbol": "VERITASFIN",
+      "series": "EQ",
+      "issueStartDate": "TBA",
+      "issueEndDate": "TBA",
+      "listingDate": "16-DEC-2026",
+      "priceRange": "   351",
+      "subscription": "N/A",
+      "estimatedGainPct": null,
+      "estimatedListingPrice": null,
+      "actualListingPrice": 351.0,
       "actualGainPct": 0.0,
       "status": "Listed"
     },
@@ -499,21 +502,6 @@
       "status": "Listed"
     },
     {
-      "name": "TRAVELPLUS",
-      "symbol": "TRAVELPLUS",
-      "series": "EQ",
-      "issueStartDate": "TBA",
-      "issueEndDate": "TBA",
-      "listingDate": "11-DEC-2026",
-      "priceRange": "   175",
-      "subscription": "N/A",
-      "estimatedGainPct": null,
-      "estimatedListingPrice": null,
-      "actualListingPrice": 175.0,
-      "actualGainPct": 0.0,
-      "status": "Listed"
-    },
-    {
       "name": "INTEGRIS",
       "symbol": "INTEGRIS",
       "series": "EQ",
@@ -525,6 +513,21 @@
       "estimatedGainPct": null,
       "estimatedListingPrice": null,
       "actualListingPrice": 473.0,
+      "actualGainPct": 0.0,
+      "status": "Listed"
+    },
+    {
+      "name": "TRAVELPLUS",
+      "symbol": "TRAVELPLUS",
+      "series": "EQ",
+      "issueStartDate": "TBA",
+      "issueEndDate": "TBA",
+      "listingDate": "11-DEC-2026",
+      "priceRange": "   175",
+      "subscription": "N/A",
+      "estimatedGainPct": null,
+      "estimatedListingPrice": null,
+      "actualListingPrice": 175.0,
       "actualGainPct": 0.0,
       "status": "Listed"
     },
@@ -559,21 +562,6 @@
       "status": "Listed"
     },
     {
-      "name": "MONOMARK",
-      "symbol": "MONOMARK",
-      "series": "EQ",
-      "issueStartDate": "TBA",
-      "issueEndDate": "TBA",
-      "listingDate": "09-DEC-2026",
-      "priceRange": "    65",
-      "subscription": "N/A",
-      "estimatedGainPct": null,
-      "estimatedListingPrice": null,
-      "actualListingPrice": 65.0,
-      "actualGainPct": 0.0,
-      "status": "Listed"
-    },
-    {
       "name": "SWARA",
       "symbol": "SWARA",
       "series": "EQ",
@@ -585,6 +573,21 @@
       "estimatedGainPct": null,
       "estimatedListingPrice": null,
       "actualListingPrice": 111.0,
+      "actualGainPct": 0.0,
+      "status": "Listed"
+    },
+    {
+      "name": "MONOMARK",
+      "symbol": "MONOMARK",
+      "series": "EQ",
+      "issueStartDate": "TBA",
+      "issueEndDate": "TBA",
+      "listingDate": "09-DEC-2026",
+      "priceRange": "    65",
+      "subscription": "N/A",
+      "estimatedGainPct": null,
+      "estimatedListingPrice": null,
+      "actualListingPrice": 65.0,
       "actualGainPct": 0.0,
       "status": "Listed"
     },
