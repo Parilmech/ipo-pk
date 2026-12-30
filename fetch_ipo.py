@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
@@ -16,10 +17,16 @@ def fetch_json(url):
     try:
         req = urllib.request.Request(url, headers=HEADERS)
         with urllib.request.urlopen(req, timeout=20) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            data = json.loads(resp.read().decode("utf-8"))
+            if isinstance(data, list):
+                return data
+            if isinstance(data, dict):
+                for key in ("data", "rows", "records", "ipoList"):
+                    if isinstance(data.get(key), list):
+                        return data[key]
     except Exception as e:
-        print(f"Error fetching {url}: {e}")
-        return []
+        print(f"Fetch note ({url}): {e}")
+    return []
 
 def calc_estimate(sub_raw):
     try:
@@ -28,38 +35,39 @@ def calc_estimate(sub_raw):
         sub = 0.0
     if sub >= 50:
         return 35, "Strong Demand"
-    elif sub >= 15:
+    if sub >= 15:
         return 18, "Positive"
-    elif sub >= 3:
+    if sub >= 3:
         return 7, "Moderate"
-    elif sub > 0:
+    if sub > 0:
         return 0, "Neutral / Watch"
     return 0, "Awaiting Bids"
 
 def parse_upper(band):
-    import re
     if not band:
         return None
     nums = re.findall(r"\d+(?:\.\d+)?", str(band))
     return float(nums[-1]) if nums else None
 
-# 1. Load existing history so previous Synthetic GMP stays saved
-history_map = {}
+def key_of(item):
+    return (item.get("symbol") or item.get("name") or "").strip().upper()
+
+old_data = {}
 if os.path.exists("data.json"):
     try:
         with open("data.json", "r", encoding="utf-8") as f:
-            old = json.load(f)
-            for item in old.get("ipos", []) + old.get("past", []):
-                sym = item.get("symbol") or item.get("name")
-                if sym:
-                    history_map[sym] = item
+            old_data = json.load(f)
     except Exception as e:
-        print(f"History load note: {e}")
+        print(f"Old data read error: {e}")
+
+history_map = {}
+for item in old_data.get("ipos", []) + old_data.get("past", []):
+    k = key_of(item)
+    if k:
+        history_map[k] = dict(item)
 
 def normalize_active(raw_list, status_label):
-    items = []
-    if not isinstance(raw_list, list):
-        return items
+    out = []
     for row in raw_list:
         sub_val = row.get("noOfTime") or row.get("subscription") or 0
         gain_pct, sentiment = calc_estimate(sub_val)
@@ -78,70 +86,82 @@ def normalize_active(raw_list, status_label):
             "estimatedGainPct": gain_pct,
             "estimatedListingPrice": est_listing,
             "sentiment": sentiment,
-            "status": status_label
+            "status": status_label,
         }
-        sym = item["symbol"] or item["name"]
-        history_map[sym] = item
-        items.append(item)
-    return items
+        k = key_of(item)
+        prev = history_map.get(k, {})
+        if prev.get("actualListingPrice") is not None:
+            item["actualListingPrice"] = prev["actualListingPrice"]
+            item["actualGainPct"] = prev.get("actualGainPct")
+        history_map[k] = dict(item)
+        out.append(item)
+    return out
 
 current_raw = fetch_json("https://www.nseindia.com/api/ipo-current-issue")
 upcoming_raw = fetch_json("https://www.nseindia.com/api/all-upcoming-issues?category=ipo")
-past_raw = fetch_json("https://www.nseindia.com/api/ipo-past-issues")
+past_raw = (
+    fetch_json("https://www.nseindia.com/api/ipo-past-issues")
+    or fetch_json("https://www.nseindia.com/api/public-past-issues")
+)
 
 active_ipos = []
 active_ipos.extend(normalize_active(current_raw, "Open"))
 active_ipos.extend(normalize_active(upcoming_raw, "Upcoming"))
-active_keys = {i["symbol"] or i["name"] for i in active_ipos}
+active_keys = {key_of(i) for i in active_ipos}
 
-# 2. Build Past / Listed IPOs list comparing Synthetic GMP vs Actual Open
-past_ipos = []
-if isinstance(past_raw, list):
-    for row in past_raw[:25]:
-        sym = row.get("symbol") or row.get("companyName") or ""
-        prev = history_map.get(sym, {})
-        price_range = row.get("issuePrice") or prev.get("priceRange") or "TBA"
-        upper = parse_upper(price_range)
-        actual_open = row.get("listingPrice") or row.get("openPrice") or None
-        try:
-            actual_open = float(actual_open) if actual_open not in (None, "", "-") else None
-        except Exception:
-            actual_open = None
-        actual_gain_pct = None
-        if upper and actual_open:
-            actual_gain_pct = round(((actual_open - upper) / upper) * 100, 1)
+past_map = {}
 
-        past_ipos.append({
-            "name": row.get("companyName") or prev.get("name") or sym,
-            "symbol": sym,
-            "series": row.get("series") or prev.get("series") or "EQ",
-            "issueStartDate": row.get("issueStartDate") or prev.get("issueStartDate") or "TBA",
-            "issueEndDate": row.get("issueEndDate") or prev.get("issueEndDate") or "TBA",
-            "listingDate": row.get("listingDate") or row.get("dateOfListing") or prev.get("listingDate") or "TBA",
-            "priceRange": price_range,
-            "subscription": str(row.get("noOfTime") or prev.get("subscription") or "N/A"),
-            "estimatedGainPct": prev.get("estimatedGainPct"),
-            "estimatedListingPrice": prev.get("estimatedListingPrice"),
-            "actualListingPrice": actual_open,
-            "actualGainPct": actual_gain_pct,
-            "status": "Listed"
-        })
+for row in past_raw[:40]:
+    sym = row.get("symbol") or row.get("companyName") or ""
+    k = sym.strip().upper()
+    prev = history_map.get(k, {})
+    price_range = row.get("issuePrice") or prev.get("priceRange") or "TBA"
+    upper = parse_upper(price_range)
 
-# Include previously tracked IPOs that are no longer active and not in past_raw
-seen_past = {p["symbol"] or p["name"] for p in past_ipos}
-for key, old_item in history_map.items():
-    if key not in active_keys and key not in seen_past:
-        old_item["status"] = "Listed"
-        past_ipos.append(old_item)
+    actual_open = row.get("listingPrice") or row.get("openPrice") or row.get("issuePrice")
+    try:
+        actual_open = float(actual_open) if actual_open not in (None, "", "-") else prev.get("actualListingPrice")
+    except Exception:
+        actual_open = prev.get("actualListingPrice")
+
+    actual_gain = None
+    if upper and actual_open:
+        actual_gain = round(((actual_open - upper) / upper) * 100, 1)
+
+    past_item = {
+        "name": row.get("companyName") or prev.get("name") or sym,
+        "symbol": sym,
+        "series": row.get("series") or prev.get("series") or "EQ",
+        "issueStartDate": row.get("issueStartDate") or prev.get("issueStartDate") or "TBA",
+        "issueEndDate": row.get("issueEndDate") or prev.get("issueEndDate") or "TBA",
+        "listingDate": row.get("listingDate") or row.get("dateOfListing") or prev.get("listingDate") or "TBA",
+        "priceRange": price_range,
+        "subscription": str(row.get("noOfTime") or prev.get("subscription") or "N/A"),
+        "estimatedGainPct": prev.get("estimatedGainPct"),
+        "estimatedListingPrice": prev.get("estimatedListingPrice"),
+        "actualListingPrice": actual_open,
+        "actualGainPct": actual_gain,
+        "status": "Listed",
+    }
+    if k:
+        past_map[k] = past_item
+
+for k, old_item in history_map.items():
+    if k and k not in active_keys and k not in past_map:
+        moved = dict(old_item)
+        moved["status"] = "Listed"
+        past_map[k] = moved
+
+past_ipos = list(past_map.values())
 
 output = {
     "app": "IPO - PK",
     "lastUpdated": now_str,
-    "source": "NSE India (Current + Upcoming + Past)",
+    "source": "NSE India (Current + Upcoming + Archive)",
     "count": len(active_ipos),
     "pastCount": len(past_ipos),
     "ipos": active_ipos,
-    "past": past_ipos
+    "past": past_ipos,
 }
 
 with open("data.json", "w", encoding="utf-8") as f:
