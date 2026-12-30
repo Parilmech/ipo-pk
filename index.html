@@ -6,130 +6,338 @@
   <title>IPO - PK | Synthetic GMP & Live Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
-  <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-10 backdrop-blur">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-20 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="h-10 w-10 rounded-xl bg-emerald-500 text-slate-950 font-black flex items-center justify-center text-lg">
+        <div class="h-10 w-10 rounded-xl bg-emerald-500 text-slate-950 font-black flex items-center justify-center text-lg shadow-lg shadow-emerald-500/20">
           PK
         </div>
         <div>
-          <h1 class="text-xl font-bold tracking-tight">IPO - PK</h1>
-          <p class="text-xs text-slate-400">Synthetic GMP & Listing Gain Estimator</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-bold tracking-tight">IPO - PK</h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">SYNTHETIC GMP</span>
+          </div>
+          <p class="text-xs text-slate-400">Live NSE/BSE Estimator • Auto-Updated Every 3 Hours</p>
         </div>
       </div>
-      <div class="text-right">
-        <span id="statusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-          ● Loading live data...
-        </span>
-        <p id="lastUpdated" class="text-[11px] text-slate-400 mt-1"></p>
+
+      <div class="flex items-center gap-3">
+        <div class="text-right hidden sm:block">
+          <span id="statusBadge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            ● Syncing...
+          </span>
+          <p id="lastUpdated" class="text-[11px] text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="loadData()" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition shadow">
+          ↻ Refresh
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-6">
-    <div id="summaryBar" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Active IPOs</p>
-        <p id="totalCount" class="text-2xl font-bold mt-1">-</p>
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <!-- Top Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+        <p class="text-xs text-slate-400">Total Tracked</p>
+        <p id="statTotal" class="text-2xl font-bold mt-1">-</p>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+        <p class="text-xs text-slate-400">Open Now</p>
+        <p id="statOpen" class="text-2xl font-bold mt-1 text-emerald-400">-</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+        <p class="text-xs text-slate-400">Upcoming</p>
+        <p id="statUpcoming" class="text-2xl font-bold mt-1 text-indigo-400">-</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
         <p class="text-xs text-slate-400">Data Source</p>
-        <p id="dataSource" class="text-sm font-semibold mt-2 text-emerald-400">NSE India</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 col-span-2 sm:col-span-1 flex items-center justify-between">
-        <div>
-          <p class="text-xs text-slate-400">Auto-Update</p>
-          <p class="text-sm font-semibold mt-1">Every 3 Hours</p>
-        </div>
-        <button onclick="loadData()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
-          Refresh
-        </button>
+        <p id="dataSource" class="text-xs font-semibold mt-2 text-slate-200 leading-snug">NSE India Feed</p>
       </div>
     </div>
 
+    <!-- Filters & View Toggle -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5 bg-slate-900/70 p-2.5 rounded-2xl border border-slate-800">
+      <div class="flex flex-wrap gap-1.5" id="filterBar">
+        <button data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950">All</button>
+        <button data-filter="Open" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Open</button>
+        <button data-filter="Upcoming" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Upcoming</button>
+        <button data-filter="EQ" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Mainboard (EQ)</button>
+        <button data-filter="SME" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">SME</button>
+      </div>
+      <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button id="viewCardsBtn" onclick="setView('cards')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white">Cards</button>
+        <button id="viewTableBtn" onclick="setView('table')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Dates Table</button>
+      </div>
+    </div>
+
+    <!-- Content Area -->
     <div id="ipoGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    <div id="ipoTableWrap" class="hidden overflow-x-auto bg-slate-900 border border-slate-800 rounded-2xl">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-950/80 text-slate-400 border-b border-slate-800">
+          <tr>
+            <th class="p-3.5">IPO Name</th>
+            <th class="p-3.5">Type</th>
+            <th class="p-3.5">Price Band</th>
+            <th class="p-3.5">Open</th>
+            <th class="p-3.5">Close</th>
+            <th class="p-3.5">Sub</th>
+            <th class="p-3.5">Est. Gain</th>
+            <th class="p-3.5">Status</th>
+          </tr>
+        </thead>
+        <tbody id="ipoTableBody" class="divide-y divide-slate-800/70"></tbody>
+      </table>
+    </div>
   </main>
 
-  <footer class="max-w-5xl mx-auto px-4 py-8 text-center text-xs text-slate-500">
-    IPO - PK • Auto-updated via GitHub Actions • Synthetic estimates are for educational tracking only.
+  <!-- Timeline Modal -->
+  <div id="modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal(event)">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 id="modalTitle" class="text-lg font-bold"></h3>
+          <p id="modalSub" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="document.getElementById('modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="modalTimeline" class="space-y-3 my-4"></div>
+      <div id="modalEstimate" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs"></div>
+    </div>
+  </div>
+
+  <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-xs text-slate-500">
+    IPO - PK • Live auto-updating via GitHub Actions • Synthetic estimates are for educational tracking only.
   </footer>
 
   <script>
     const DATA_URL = 'https://raw.githubusercontent.com/Parilmech/ipo-pk/main/data.json';
+    let allIpos = [];
+    let currentFilter = 'ALL';
+    let currentView = 'cards';
+
+    function parseUpperPrice(band) {
+      if (!band) return null;
+      const nums = String(band).match(/\d+(\.\d+)?/g);
+      return nums && nums.length ? parseFloat(nums[nums.length - 1]) : null;
+    }
+
+    function parseDateSafe(str) {
+      if (!str || str === 'TBA') return null;
+      const d = new Date(str.replace(/-/g, ' '));
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function getDynamicBadge(ipo) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const start = parseDateSafe(ipo.issueStartDate);
+      const end = parseDateSafe(ipo.issueEndDate);
+      const list = parseDateSafe(ipo.listingDate);
+
+      if (list) {
+        const diffL = Math.round((list - today) / 86400000);
+        if (diffL === 0) return { text: 'Lists Today', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' };
+        if (diffL === 1) return { text: 'Lists Tomorrow', cls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' };
+      }
+      if (end) {
+        const diffE = Math.round((end - today) / 86400000);
+        if (diffE === 0) return { text: 'Closes Today', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/30' };
+        if (diffE === 1) return { text: 'Closes Tomorrow', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' };
+        if (diffE > 1 && start && start <= today) return { text: `Closes in ${diffE}d`, cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
+      }
+      if (start && start > today) {
+        const diffS = Math.round((start - today) / 86400000);
+        return { text: `Opens in ${diffS}d`, cls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' };
+      }
+      return { text: ipo.status || 'Open', cls: 'bg-slate-800 text-slate-300 border-slate-700' };
+    }
+
+    function filteredList() {
+      return allIpos.filter(i => {
+        if (currentFilter === 'ALL') return true;
+        if (currentFilter === 'Open' || currentFilter === 'Upcoming') return (i.status || '').toLowerCase() === currentFilter.toLowerCase();
+        return (i.series || 'EQ').toUpperCase() === currentFilter;
+      });
+    }
+
+    function render() {
+      const list = filteredList();
+      const grid = document.getElementById('ipoGrid');
+      const tbody = document.getElementById('ipoTableBody');
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">Is filter mein abhi koi IPO nahi hai.</div>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">No IPOs found</td></tr>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((ipo, idx) => {
+        const subVal = parseFloat(ipo.subscription);
+        const subText = isNaN(subVal) ? (ipo.subscription || 'N/A') : subVal.toFixed(2) + 'x';
+        const gain = Number(ipo.estimatedGainPct || 0);
+        const upper = parseUpperPrice(ipo.priceRange);
+        const gmpRs = upper ? Math.round((upper * gain) / 100) : null;
+        const estList = upper && gmpRs !== null ? upper + gmpRs : null;
+        const badge = getDynamicBadge(ipo);
+        const gainColor = gain >= 20 ? 'text-emerald-400' : gain > 0 ? 'text-amber-300' : 'text-slate-300';
+
+        return `
+          <div onclick='openModal(${idx})' class="cursor-pointer bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">${ipo.series || 'EQ'}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${badge.cls}">${badge.text}</span>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-400">${ipo.status || 'Open'}</span>
+              </div>
+
+              <h2 class="text-lg font-bold leading-snug">${ipo.name || ipo.symbol}</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Symbol: ${ipo.symbol || '-'}</p>
+
+              <!-- Synthetic GMP Box -->
+              <div class="grid grid-cols-2 gap-3 mt-4 bg-slate-950/80 border border-slate-800/80 rounded-xl p-3">
+                <div>
+                  <p class="text-[10px] uppercase tracking-wider text-slate-400">Synthetic GMP</p>
+                  <p class="text-lg font-extrabold ${gainColor}">${gmpRs !== null ? (gmpRs >= 0 ? '+₹' + gmpRs : '₹' + gmpRs) : '--'} <span class="text-xs font-semibold">(${gain > 0 ? '+' : ''}${gain}%)</span></p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[10px] uppercase tracking-wider text-slate-400">Est. Listing</p>
+                  <p class="text-lg font-bold">${estList !== null ? '₹' + estList : 'TBA'}</p>
+                  <p class="text-[10px] text-slate-400">${ipo.priceRange || 'TBA'}</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <!-- Date Strip -->
+              <div class="grid grid-cols-3 gap-2 text-center mt-4 pt-3 border-t border-slate-800/80 text-[11px]">
+                <div><p class="text-slate-500">OPEN</p><p class="font-semibold">${ipo.issueStartDate || 'TBA'}</p></div>
+                <div><p class="text-slate-500">CLOSE</p><p class="font-semibold">${ipo.issueEndDate || 'TBA'}</p></div>
+                <div><p class="text-slate-500">SUB</p><p class="font-semibold text-emerald-400">${subText}</p></div>
+              </div>
+              <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-800/50 text-xs">
+                <span class="text-slate-400">Mood: <span class="text-slate-200 font-medium">${ipo.sentiment || 'Watch'}</span></span>
+                <span class="text-emerald-400 font-semibold">Timeline →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tbody.innerHTML = list.map((ipo, idx) => {
+        const subVal = parseFloat(ipo.subscription);
+        const subText = isNaN(subVal) ? (ipo.subscription || 'N/A') : subVal.toFixed(2) + 'x';
+        const gain = Number(ipo.estimatedGainPct || 0);
+        const badge = getDynamicBadge(ipo);
+        return `
+          <tr onclick='openModal(${idx})' class="hover:bg-slate-800/40 cursor-pointer">
+            <td class="p-3.5 font-semibold">${ipo.name || ipo.symbol}</td>
+            <td class="p-3.5">${ipo.series || 'EQ'}</td>
+            <td class="p-3.5">${ipo.priceRange || 'TBA'}</td>
+            <td class="p-3.5">${ipo.issueStartDate || 'TBA'}</td>
+            <td class="p-3.5">${ipo.issueEndDate || 'TBA'}</td>
+            <td class="p-3.5 font-semibold text-emerald-400">${subText}</td>
+            <td class="p-3.5 font-bold">${gain > 0 ? '+' : ''}${gain}%</td>
+            <td class="p-3.5"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${badge.cls}">${badge.text}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openModal(idx) {
+      const ipo = filteredList()[idx];
+      if (!ipo) return;
+      document.getElementById('modalTitle').textContent = ipo.name || ipo.symbol;
+      document.getElementById('modalSub').textContent = `${ipo.symbol || ''} • ${ipo.series || 'EQ'} • ${ipo.priceRange || 'TBA'}`;
+
+      const steps = [
+        { label: 'IPO Open', val: ipo.issueStartDate || 'TBA' },
+        { label: 'IPO Close', val: ipo.issueEndDate || 'TBA' },
+        { label: 'Basis of Allotment', val: ipo.allotmentDate || 'T+1 Working Day (Tentative)' },
+        { label: 'Demat Credit / Refund', val: ipo.refundDate || 'T+2 Working Day (Tentative)' },
+        { label: 'Expected Listing', val: ipo.listingDate || 'T+3 Working Day (Tentative)' }
+      ];
+
+      document.getElementById('modalTimeline').innerHTML = steps.map((s, i) => `
+        <div class="flex items-center gap-3">
+          <div class="h-7 w-7 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center text-xs font-bold">${i + 1}</div>
+          <div class="flex-1 flex items-center justify-between border-b border-slate-800 pb-2 text-xs">
+            <span class="text-slate-300 font-medium">${s.label}</span>
+            <span class="font-semibold text-white">${s.val}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const subVal = parseFloat(ipo.subscription);
+      const upper = parseUpperPrice(ipo.priceRange);
+      const gain = Number(ipo.estimatedGainPct || 0);
+      const gmpRs = upper ? Math.round((upper * gain) / 100) : null;
+      document.getElementById('modalEstimate').innerHTML = `
+        <div class="flex justify-between">
+          <span class="text-slate-400">Live Subscription:</span>
+          <span class="font-bold text-emerald-400">${isNaN(subVal) ? 'N/A' : subVal.toFixed(2) + 'x'}</span>
+        </div>
+        <div class="flex justify-between mt-1.5">
+          <span class="text-slate-400">Synthetic GMP Estimate:</span>
+          <span class="font-bold">${gmpRs !== null ? '+₹' + gmpRs : '--'} (${gain > 0 ? '+' : ''}${gain}%)</span>
+        </div>
+        <div class="flex justify-between mt-1.5">
+          <span class="text-slate-400">Market Sentiment:</span>
+          <span class="font-semibold text-white">${ipo.sentiment || 'Watch'}</span>
+        </div>
+      `;
+      document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function closeModal(e) {
+      document.getElementById('modal').classList.add('hidden');
+    }
+
+    function setView(v) {
+      currentView = v;
+      document.getElementById('ipoGrid').classList.toggle('hidden', v !== 'cards');
+      document.getElementById('ipoTableWrap').classList.toggle('hidden', v !== 'table');
+      document.getElementById('viewCardsBtn').className = v === 'cards' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      document.getElementById('viewTableBtn').className = v === 'table' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white' : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = b === btn
+            ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950'
+            : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        });
+        render();
+      });
+    });
 
     async function loadData() {
       const badge = document.getElementById('statusBadge');
-      const grid = document.getElementById('ipoGrid');
       try {
         const res = await fetch(DATA_URL + '?t=' + Date.now());
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        allIpos = data.ipos || [];
 
         document.getElementById('lastUpdated').textContent = 'Updated: ' + (data.lastUpdated || 'Just now');
-        document.getElementById('totalCount').textContent = data.count ?? (data.ipos ? data.ipos.length : 0);
         document.getElementById('dataSource').textContent = data.source || 'NSE India Public Feed';
+        document.getElementById('statTotal').textContent = allIpos.length;
+        document.getElementById('statOpen').textContent = allIpos.filter(i => (i.status || '').toLowerCase() === 'open').length;
+        document.getElementById('statUpcoming').textContent = allIpos.filter(i => (i.status || '').toLowerCase() === 'upcoming').length;
+
         badge.textContent = '● Live Connected';
         badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-
-        const ipos = data.ipos || [];
-        if (ipos.length === 0) {
-          grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-8 text-center text-slate-400">Abhi koi active IPO nahi mila. Agle auto-update ka wait karein.</div>`;
-          return;
-        }
-
-        grid.innerHTML = ipos.map(ipo => {
-          const subVal = parseFloat(ipo.subscription);
-          const subText = isNaN(subVal) ? (ipo.subscription || 'N/A') : subVal.toFixed(2) + 'x';
-          const gain = Number(ipo.estimatedGainPct || 0);
-          const gainColor = gain >= 20 ? 'text-emerald-400' : gain > 0 ? 'text-amber-300' : 'text-slate-300';
-
-          return `
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 mb-2">
-                    ${ipo.status || 'Open'} • ${ipo.series || 'EQ'}
-                  </span>
-                  <h2 class="text-lg font-bold leading-snug">${ipo.name || ipo.symbol}</h2>
-                  <p class="text-xs text-slate-400 mt-0.5">Symbol: ${ipo.symbol || '-'}</p>
-                </div>
-                <div class="text-right">
-                  <p class="text-[11px] text-slate-400">Est. Listing Gain</p>
-                  <p class="text-xl font-extrabold ${gainColor}">${gain > 0 ? '+' : ''}${gain}%</p>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3 mt-4 text-xs">
-                <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800/80">
-                  <p class="text-slate-400">Price Band</p>
-                  <p class="font-semibold text-sm mt-0.5">${ipo.priceRange || 'TBA'}</p>
-                </div>
-                <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800/80">
-                  <p class="text-slate-400">Subscription</p>
-                  <p class="font-semibold text-sm mt-0.5">${subText}</p>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between text-xs mt-4 pt-3 border-t border-slate-800">
-                <div>
-                  <span class="text-slate-400">Open:</span> <span class="font-medium">${ipo.issueStartDate || 'TBA'}</span>
-                </div>
-                <div>
-                  <span class="text-slate-400">Close:</span> <span class="font-medium">${ipo.issueEndDate || 'TBA'}</span>
-                </div>
-              </div>
-
-              <div class="mt-3 text-xs text-slate-400">
-                Sentiment: <span class="font-semibold text-slate-200">${ipo.sentiment || 'Neutral / Watch'}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
+        render();
       } catch (err) {
         badge.textContent = '● Feed Error';
         badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30';
-        grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-rose-300 text-sm">Data load nahi ho paya (${err.message}).</div>`;
       }
     }
 
