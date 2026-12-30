@@ -19,7 +19,7 @@
             <h1 class="text-xl font-bold tracking-tight">IPO - PK</h1>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">SYNTHETIC GMP</span>
           </div>
-          <p class="text-xs text-slate-400">Live NSE/BSE Estimator • Auto-Updated Every 3 Hours</p>
+          <p class="text-xs text-slate-400">Live NSE Estimator + Past Listing Track Record</p>
         </div>
       </div>
 
@@ -41,7 +41,7 @@
     <!-- Top Stats -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <p class="text-xs text-slate-400">Total Tracked</p>
+        <p class="text-xs text-slate-400">Active + Past</p>
         <p id="statTotal" class="text-2xl font-bold mt-1">-</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
@@ -49,8 +49,8 @@
         <p id="statOpen" class="text-2xl font-bold mt-1 text-emerald-400">-</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
-        <p class="text-xs text-slate-400">Upcoming</p>
-        <p id="statUpcoming" class="text-2xl font-bold mt-1 text-indigo-400">-</p>
+        <p class="text-xs text-slate-400">Past / Listed</p>
+        <p id="statListed" class="text-2xl font-bold mt-1 text-amber-300">-</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
         <p class="text-xs text-slate-400">Data Source</p>
@@ -64,6 +64,7 @@
         <button data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950">All</button>
         <button data-filter="Open" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Open</button>
         <button data-filter="Upcoming" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Upcoming</button>
+        <button data-filter="Listed" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Past / Listed</button>
         <button data-filter="EQ" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Mainboard (EQ)</button>
         <button data-filter="SME" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">SME</button>
       </div>
@@ -85,7 +86,8 @@
             <th class="p-3.5">Open</th>
             <th class="p-3.5">Close</th>
             <th class="p-3.5">Sub</th>
-            <th class="p-3.5">Est. Gain</th>
+            <th class="p-3.5">Est. GMP</th>
+            <th class="p-3.5">Actual Open</th>
             <th class="p-3.5">Status</th>
           </tr>
         </thead>
@@ -95,14 +97,14 @@
   </main>
 
   <!-- Timeline Modal -->
-  <div id="modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal(event)">
+  <div id="modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal()">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>
           <h3 id="modalTitle" class="text-lg font-bold"></h3>
           <p id="modalSub" class="text-xs text-slate-400 mt-0.5"></p>
         </div>
-        <button onclick="document.getElementById('modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
       <div id="modalTimeline" class="space-y-3 my-4"></div>
       <div id="modalEstimate" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs"></div>
@@ -132,6 +134,9 @@
     }
 
     function getDynamicBadge(ipo) {
+      if ((ipo.status || '').toLowerCase() === 'listed') {
+        return { text: 'Listed', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' };
+      }
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const start = parseDateSafe(ipo.issueStartDate);
@@ -159,7 +164,9 @@
     function filteredList() {
       return allIpos.filter(i => {
         if (currentFilter === 'ALL') return true;
-        if (currentFilter === 'Open' || currentFilter === 'Upcoming') return (i.status || '').toLowerCase() === currentFilter.toLowerCase();
+        if (['Open', 'Upcoming', 'Listed'].includes(currentFilter)) {
+          return (i.status || '').toLowerCase() === currentFilter.toLowerCase();
+        }
         return (i.series || 'EQ').toUpperCase() === currentFilter;
       });
     }
@@ -171,19 +178,26 @@
 
       if (!list.length) {
         grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">Is filter mein abhi koi IPO nahi hai.</div>`;
-        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">No IPOs found</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No IPOs found</td></tr>`;
         return;
       }
 
       grid.innerHTML = list.map((ipo, idx) => {
         const subVal = parseFloat(ipo.subscription);
         const subText = isNaN(subVal) ? (ipo.subscription || 'N/A') : subVal.toFixed(2) + 'x';
-        const gain = Number(ipo.estimatedGainPct || 0);
+        const gain = ipo.estimatedGainPct !== null && ipo.estimatedGainPct !== undefined ? Number(ipo.estimatedGainPct) : null;
         const upper = parseUpperPrice(ipo.priceRange);
-        const gmpRs = upper ? Math.round((upper * gain) / 100) : null;
-        const estList = upper && gmpRs !== null ? upper + gmpRs : null;
+        const gmpRs = (upper && gain !== null) ? Math.round((upper * gain) / 100) : null;
+        const estList = ipo.estimatedListingPrice || ((upper && gmpRs !== null) ? upper + gmpRs : null);
         const badge = getDynamicBadge(ipo);
-        const gainColor = gain >= 20 ? 'text-emerald-400' : gain > 0 ? 'text-amber-300' : 'text-slate-300';
+        const gainColor = (gain ?? 0) >= 20 ? 'text-emerald-400' : (gain ?? 0) > 0 ? 'text-amber-300' : 'text-slate-300';
+
+        const actualHtml = ipo.actualListingPrice
+          ? `<div class="mt-2.5 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between text-xs">
+               <span class="text-slate-300">Actual Open: <b class="text-white">₹${ipo.actualListingPrice}</b></span>
+               <span class="font-bold ${Number(ipo.actualGainPct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${ipo.actualGainPct !== null && ipo.actualGainPct !== undefined ? (Number(ipo.actualGainPct) >= 0 ? '+' : '') + ipo.actualGainPct + '%' : ''}</span>
+             </div>`
+          : '';
 
         return `
           <div onclick='openModal(${idx})' class="cursor-pointer bg-slate-900 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-5 transition flex flex-col justify-between">
@@ -199,11 +213,10 @@
               <h2 class="text-lg font-bold leading-snug">${ipo.name || ipo.symbol}</h2>
               <p class="text-xs text-slate-400 mt-0.5">Symbol: ${ipo.symbol || '-'}</p>
 
-              <!-- Synthetic GMP Box -->
               <div class="grid grid-cols-2 gap-3 mt-4 bg-slate-950/80 border border-slate-800/80 rounded-xl p-3">
                 <div>
-                  <p class="text-[10px] uppercase tracking-wider text-slate-400">Synthetic GMP</p>
-                  <p class="text-lg font-extrabold ${gainColor}">${gmpRs !== null ? (gmpRs >= 0 ? '+₹' + gmpRs : '₹' + gmpRs) : '--'} <span class="text-xs font-semibold">(${gain > 0 ? '+' : ''}${gain}%)</span></p>
+                  <p class="text-[10px] uppercase tracking-wider text-slate-400">Saved Synthetic GMP</p>
+                  <p class="text-lg font-extrabold ${gainColor}">${gmpRs !== null ? (gmpRs >= 0 ? '+₹' + gmpRs : '₹' + gmpRs) : '--'} <span class="text-xs font-semibold">${gain !== null ? '(' + (gain > 0 ? '+' : '') + gain + '%)' : ''}</span></p>
                 </div>
                 <div class="text-right">
                   <p class="text-[10px] uppercase tracking-wider text-slate-400">Est. Listing</p>
@@ -211,17 +224,17 @@
                   <p class="text-[10px] text-slate-400">${ipo.priceRange || 'TBA'}</p>
                 </div>
               </div>
+              ${actualHtml}
             </div>
 
             <div>
-              <!-- Date Strip -->
               <div class="grid grid-cols-3 gap-2 text-center mt-4 pt-3 border-t border-slate-800/80 text-[11px]">
                 <div><p class="text-slate-500">OPEN</p><p class="font-semibold">${ipo.issueStartDate || 'TBA'}</p></div>
                 <div><p class="text-slate-500">CLOSE</p><p class="font-semibold">${ipo.issueEndDate || 'TBA'}</p></div>
                 <div><p class="text-slate-500">SUB</p><p class="font-semibold text-emerald-400">${subText}</p></div>
               </div>
               <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-800/50 text-xs">
-                <span class="text-slate-400">Mood: <span class="text-slate-200 font-medium">${ipo.sentiment || 'Watch'}</span></span>
+                <span class="text-slate-400">Listing: <span class="text-slate-200 font-medium">${ipo.listingDate || 'TBA'}</span></span>
                 <span class="text-emerald-400 font-semibold">Timeline →</span>
               </div>
             </div>
@@ -232,7 +245,7 @@
       tbody.innerHTML = list.map((ipo, idx) => {
         const subVal = parseFloat(ipo.subscription);
         const subText = isNaN(subVal) ? (ipo.subscription || 'N/A') : subVal.toFixed(2) + 'x';
-        const gain = Number(ipo.estimatedGainPct || 0);
+        const gain = ipo.estimatedGainPct !== null && ipo.estimatedGainPct !== undefined ? Number(ipo.estimatedGainPct) : null;
         const badge = getDynamicBadge(ipo);
         return `
           <tr onclick='openModal(${idx})' class="hover:bg-slate-800/40 cursor-pointer">
@@ -242,7 +255,8 @@
             <td class="p-3.5">${ipo.issueStartDate || 'TBA'}</td>
             <td class="p-3.5">${ipo.issueEndDate || 'TBA'}</td>
             <td class="p-3.5 font-semibold text-emerald-400">${subText}</td>
-            <td class="p-3.5 font-bold">${gain > 0 ? '+' : ''}${gain}%</td>
+            <td class="p-3.5 font-bold">${gain !== null ? (gain > 0 ? '+' : '') + gain + '%' : '--'}</td>
+            <td class="p-3.5 font-semibold text-amber-300">${ipo.actualListingPrice ? '₹' + ipo.actualListingPrice : '--'}</td>
             <td class="p-3.5"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${badge.cls}">${badge.text}</span></td>
           </tr>
         `;
@@ -260,7 +274,7 @@
         { label: 'IPO Close', val: ipo.issueEndDate || 'TBA' },
         { label: 'Basis of Allotment', val: ipo.allotmentDate || 'T+1 Working Day (Tentative)' },
         { label: 'Demat Credit / Refund', val: ipo.refundDate || 'T+2 Working Day (Tentative)' },
-        { label: 'Expected Listing', val: ipo.listingDate || 'T+3 Working Day (Tentative)' }
+        { label: 'Listing / Actual Open', val: ipo.actualListingPrice ? `₹${ipo.actualListingPrice} (${ipo.listingDate || 'Listed'})` : (ipo.listingDate || 'T+3 Working Day') }
       ];
 
       document.getElementById('modalTimeline').innerHTML = steps.map((s, i) => `
@@ -274,27 +288,25 @@
       `).join('');
 
       const subVal = parseFloat(ipo.subscription);
-      const upper = parseUpperPrice(ipo.priceRange);
-      const gain = Number(ipo.estimatedGainPct || 0);
-      const gmpRs = upper ? Math.round((upper * gain) / 100) : null;
+      const gain = ipo.estimatedGainPct !== null && ipo.estimatedGainPct !== undefined ? Number(ipo.estimatedGainPct) : null;
       document.getElementById('modalEstimate').innerHTML = `
         <div class="flex justify-between">
-          <span class="text-slate-400">Live Subscription:</span>
+          <span class="text-slate-400">Subscription:</span>
           <span class="font-bold text-emerald-400">${isNaN(subVal) ? 'N/A' : subVal.toFixed(2) + 'x'}</span>
         </div>
         <div class="flex justify-between mt-1.5">
-          <span class="text-slate-400">Synthetic GMP Estimate:</span>
-          <span class="font-bold">${gmpRs !== null ? '+₹' + gmpRs : '--'} (${gain > 0 ? '+' : ''}${gain}%)</span>
+          <span class="text-slate-400">Saved Synthetic GMP:</span>
+          <span class="font-bold">${gain !== null ? (gain > 0 ? '+' : '') + gain + '%' : '--'}</span>
         </div>
         <div class="flex justify-between mt-1.5">
-          <span class="text-slate-400">Market Sentiment:</span>
-          <span class="font-semibold text-white">${ipo.sentiment || 'Watch'}</span>
+          <span class="text-slate-400">Actual Listing Price:</span>
+          <span class="font-semibold text-amber-300">${ipo.actualListingPrice ? '₹' + ipo.actualListingPrice + (ipo.actualGainPct !== null && ipo.actualGainPct !== undefined ? ` (${Number(ipo.actualGainPct) >= 0 ? '+' : ''}${ipo.actualGainPct}%)` : '') : 'Pending'}</span>
         </div>
       `;
       document.getElementById('modal').classList.remove('hidden');
     }
 
-    function closeModal(e) {
+    function closeModal() {
       document.getElementById('modal').classList.add('hidden');
     }
 
@@ -324,13 +336,15 @@
         const res = await fetch(DATA_URL + '?t=' + Date.now());
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        allIpos = data.ipos || [];
+        const active = data.ipos || [];
+        const past = data.past || [];
+        allIpos = [...active, ...past];
 
         document.getElementById('lastUpdated').textContent = 'Updated: ' + (data.lastUpdated || 'Just now');
         document.getElementById('dataSource').textContent = data.source || 'NSE India Public Feed';
         document.getElementById('statTotal').textContent = allIpos.length;
-        document.getElementById('statOpen').textContent = allIpos.filter(i => (i.status || '').toLowerCase() === 'open').length;
-        document.getElementById('statUpcoming').textContent = allIpos.filter(i => (i.status || '').toLowerCase() === 'upcoming').length;
+        document.getElementById('statOpen').textContent = active.filter(i => (i.status || '').toLowerCase() === 'open').length;
+        document.getElementById('statListed').textContent = past.length;
 
         badge.textContent = '● Live Connected';
         badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
